@@ -82,7 +82,7 @@ git clone https://github.com/Sejal282/ai-powered-conversational-support.git
 cd ai-powered-conversational-support
 ```
 
-### 2. Create a virtual environment
+### 2. Create and activate a virtual environment
 
 ```bash
 python3 -m venv .venv
@@ -132,6 +132,8 @@ Interactive API documentation:
 ## Example Customer Request
 
 **POST `/messages`**
+
+Request body:
 
 ```json
 {
