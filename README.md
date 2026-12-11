@@ -78,7 +78,7 @@ ai-powered-conversational-support/
 ### 1. Clone the repository
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+git clone https://github.com/Sejal282/ai-powered-conversational-support.git
 cd ai-powered-conversational-support
 ```
 
