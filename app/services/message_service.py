@@ -1,4 +1,3 @@
-
 from app.services.intent_service import detect_intents
 from app.services.router_service import route_intents
 
@@ -44,25 +43,26 @@ from app.services.conversation_store import (
 )
 
 from app.services.response_service import generate_response
+from app.services.policy_retrieval_service import (
+    retrieve_relevant_policies
+)
 
 
 def process_customer_message(
     message: str,
     conversation_id: str = None
 ):
-    extracted_order_id = None
+    extracted_order_id = extract_order_id(message)
 
     if conversation_id is not None:
         add_customer_message(conversation_id, message)
 
-        extracted_order_id = extract_order_id(message)
-
-        if extracted_order_id is not None:
-            save_conversation_context(
-                conversation_id,
-                "order_id",
-                extracted_order_id
-            )
+    if extracted_order_id is not None:
+        save_conversation_context(
+            conversation_id,
+            "order_id",
+            extracted_order_id
+        )
 
     context = {}
 
@@ -221,7 +221,28 @@ def process_customer_message(
         order_id = context.get("order_id")
         order_details = lookup_order(order_id)
 
-        if normalized_message in yes_responses:
+        is_yes = (
+            normalized_message in yes_responses
+            or normalized_message.startswith("yes ")
+            or normalized_message.startswith("yes,")
+            or normalized_message.startswith("please proceed")
+            or normalized_message.startswith("go ahead")
+            or normalized_message.startswith("proceed with")
+            or normalized_message.startswith("confirm ")
+            or normalized_message.startswith("please cancel")
+        )
+
+        is_no = (
+            normalized_message in no_responses
+            or normalized_message.startswith("no ")
+            or normalized_message.startswith("no,")
+            or normalized_message.startswith("don't cancel")
+            or normalized_message.startswith("do not cancel")
+            or normalized_message.startswith("keep my order")
+            or normalized_message.startswith("keep it")
+        )
+
+        if is_yes:
             cancellation_result = cancel_order(order_details)
 
             save_conversation_context(
@@ -238,7 +259,7 @@ def process_customer_message(
 
             assistant_response = cancellation_result["message"]
 
-        elif normalized_message in no_responses:
+        elif is_no:
             save_conversation_context(
                 conversation_id,
                 "pending_action",
@@ -262,6 +283,7 @@ def process_customer_message(
                 "'Yes' to cancel your order or 'No' to keep it."
             )
 
+
     else:
         # Handle delivery investigation
         if "DELIVERY_INVESTIGATION" in routes:
@@ -279,17 +301,17 @@ def process_customer_message(
 
         # Handle order lookup
         elif "ORDER_LOOKUP" in routes:
-            if context.get("order_id"):
-                order_details = lookup_order(
-                    context.get("order_id")
-                )
+            order_id = extracted_order_id or context.get("order_id")
+
+            if order_id:
+                order_details = lookup_order(order_id)
 
             elif conversation_id is not None:
                 save_conversation_context(
-                    conversation_id,
-                    "pending_action",
-                    "ORDER_LOOKUP"
-                )
+            conversation_id,
+            "pending_action",
+            "ORDER_LOOKUP"
+        )
 
         # Continue a pending request when the customer provides an order ID
         elif (
@@ -320,7 +342,7 @@ def process_customer_message(
 
         # Handle cancellation eligibility
         if "CANCELLATION_CHECK" in routes:
-            order_id = context.get("order_id")
+            order_id = extracted_order_id or context.get("order_id")
 
             if order_id:
                 order_details = lookup_order(order_id)
@@ -552,7 +574,41 @@ def process_customer_message(
                             payment_investigation["message"]
                         )
 
+        # Handle direct human support escalation
+        if "HUMAN_ESCALATION" in routes:
 
+            order_id = (
+                extracted_order_id
+                or context.get("order_id")
+                or "NOT_PROVIDED"
+            )
+
+            support_ticket = create_support_ticket(
+                conversation_id=conversation_id,
+                order_id=order_id,
+                issue_category="HUMAN_SUPPORT",
+                investigation_details={
+                    "escalation_reason": (
+                        "Customer requested human support"
+                    ),
+                    "customer_message": message,
+                    "escalation_status": "PENDING_AGENT"
+                }
+            )
+
+            if conversation_id is not None:
+                save_conversation_context(
+                    conversation_id,
+                    "support_ticket_id",
+                    support_ticket["ticket_id"]
+                )
+
+            assistant_response = (
+                "I've created a support ticket "
+                f"({support_ticket['ticket_id']}) for you. "
+                "A human support agent can assist you "
+                "with this request."
+            )
         # Run delivery investigation business rules
         if "DELIVERY_INVESTIGATION" in routes and order_details:
             delivery_investigation = investigate_delivery(order_details)
@@ -582,22 +638,48 @@ def process_customer_message(
                         "WAITING_FOR_CUSTOMER"
                     )
 
+
         # Generate normal responses for other requests
         if (
             "CANCELLATION_CHECK" not in routes
             and "CANCELLATION_CONFIRMATION" not in routes
             and "REFUND_PROCESSING" not in routes
             and "PAYMENT_INVESTIGATION" not in routes
+            and "HUMAN_ESCALATION" not in routes
         ):
-            assistant_response = generate_response(
-                routes,
-                order_details,
-                context.get("order_id"),
-                delivery_investigation
-            )
+
+            # Retrieve relevant support policies using RAG.
+            if "KNOWLEDGE_RETRIEVAL" in routes:
+
+                relevant_policies = retrieve_relevant_policies(
+                    message,
+                    top_k=2
+                )
+
+                if relevant_policies:
+                    best_policy = relevant_policies[0]
+
+                    assistant_response = (
+                        f"According to our {best_policy['category']}: "
+                        f"{best_policy['content']}"
+                    )
+                else:
+                    assistant_response = (
+                        "I couldn't find a relevant support policy. "
+                        "Please contact our support team for assistance."
+                    )
+
+            else:
+                assistant_response = generate_response(
+                    routes,
+                    order_details,
+                    context.get("order_id"),
+                    delivery_investigation
+                )
 
             if delivery_verification:
                 assistant_response = delivery_verification["question"]
+
 
     # Save assistant response
     if conversation_id is not None:

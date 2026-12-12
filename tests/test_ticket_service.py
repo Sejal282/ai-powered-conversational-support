@@ -86,7 +86,7 @@ def test_reject_invalid_ticket_status():
     try:
         update_support_ticket_status(
             ticket["ticket_id"],
-            "CLOSED"
+            "INVALID"
         )
         assert False, "Expected ValueError for invalid status"
     except ValueError as error:

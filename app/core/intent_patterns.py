@@ -19,6 +19,12 @@ INTENT_PATTERNS = {
         "where my order is",
         "can you check my order status",
         "could you check my order status",
+        "i want to know the status of my order",
+        "what is the status of my order",
+        "what's the status of my order",
+        "check the status of my order",
+        "i want to track my order",
+        "can you tell me my order status",
     ],
 
     "CANCEL_ORDER": [
@@ -34,7 +40,7 @@ INTENT_PATTERNS = {
         "can you cancel my order",
         "please cancel this order for me",
         "i would like to cancel my order",
-        "i want my order cancelled", 
+        "i want my order cancelled",
     ],
 
     "REQUEST_REFUND": [
@@ -51,7 +57,7 @@ INTENT_PATTERNS = {
         "can i get my money back",
         "please refund my payment",
         "and get a refund",
-        "and want a refund", 
+        "and want a refund",
     ],
 
     "RETURN_POLICY": [
@@ -59,6 +65,45 @@ INTENT_PATTERNS = {
         "how can i return my order",
         "how many days do i have to return",
         "can i return this product",
+        "how long do i have to return",
+        "what is the return period",
+    ],
+
+    "REFUND_POLICY": [
+        "how long does a refund take",
+        "how long will my refund take",
+        "how many days does a refund take",
+        "how long does it take to receive a refund",
+        "what is your refund policy",
+        "when are refunds processed",
+        "how long after approval will i receive my refund",
+    ],
+
+    "CANCELLATION_POLICY": [
+        "can i cancel an order after it has shipped",
+        "can i cancel after shipping",
+        "can i cancel a shipped order",
+        "can a shipped order be cancelled",
+        "is cancellation possible after shipping",
+        "can i cancel once it has shipped",
+        "what is your cancellation policy",
+    ],
+
+    "DELIVERY_POLICY": [
+        "my package says delivered but i cannot find it",
+        "what should i do if my package says delivered",
+        "what should i do if my order is marked delivered but not received",
+        "what if my package is marked as delivered but missing",
+        "what should i do if a package is marked delivered but i have not received it",
+        "what is your delivery policy",
+    ],
+
+    "PAYMENT_POLICY": [
+        "what happens if a payment fails but money is deducted",
+        "what should i do if money is deducted after a failed payment",
+        "how are duplicate payments handled",
+        "what is your payment policy",
+        "how do you handle duplicate charges",
     ],
 
     "PAYMENT_ISSUE": [
@@ -69,7 +114,6 @@ INTENT_PATTERNS = {
         "payment failed but money deducted",
         "my payment failed but money was deducted",
     ],
-
 
     "DELIVERY_ISSUE": [
         "order shows delivered but i haven't received",
@@ -87,14 +131,23 @@ INTENT_PATTERNS = {
         "i did not receive my order",
     ],
 
-
-    "HUMAN_SUPPORT": [
-        "i want to talk to a human",
-        "connect me to an agent",
-        "i need human support",
-        "talk to customer care",
-        "speak to a real person",
-    ],
+"HUMAN_SUPPORT": [
+    "i want to talk to a human",
+    "i want to speak to a human",
+    "i want to speak to a human support agent",
+    "i want to talk to a human support agent",
+    "connect me to an agent",
+    "connect me to a human agent",
+    "i need human support",
+    "i need to speak to a human",
+    "talk to customer care",
+    "speak to a real person",
+    "speak to a human",
+    "talk to a human agent",
+    "transfer me to an agent",
+    "i want a live agent",
+    "customer service representative",
+],
 
     "GREETING": [
         "hello",

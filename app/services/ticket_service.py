@@ -44,7 +44,8 @@ def update_support_ticket_status(ticket_id: str, status: str):
     allowed_statuses = [
         "OPEN",
         "IN_PROGRESS",
-        "RESOLVED"
+        "RESOLVED",
+        "CLOSED"
     ]
 
     status = status.upper()

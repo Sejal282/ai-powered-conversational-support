@@ -1,4 +1,3 @@
-
 import re
 
 from app.core.intent_patterns import INTENT_PATTERNS
@@ -12,7 +11,6 @@ def normalize_message(message: str):
 
 def detect_intent(message: str):
     intents = detect_intents(message)
-
     return intents[0]
 
 
@@ -21,7 +19,7 @@ def detect_intents(message: str, conversation_context=None):
 
     detected_intents = []
 
-    # Handle negative cancellation requests
+    # Prevent negative cancellation requests from being detected
     negative_cancellation = (
         "don't want to cancel" in message
         or "do not want to cancel" in message
@@ -60,7 +58,10 @@ def detect_intents(message: str, conversation_context=None):
             "when can i expect it",
         ]
 
-        if any(phrase in message for phrase in order_follow_up_phrases):
+        if any(
+            phrase in message
+            for phrase in order_follow_up_phrases
+        ):
             if "ORDER_STATUS" not in detected_intents:
                 detected_intents.append("ORDER_STATUS")
 
