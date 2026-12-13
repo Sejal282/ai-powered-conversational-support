@@ -43,9 +43,10 @@ from app.services.conversation_store import (
 )
 
 from app.services.response_service import generate_response
-from app.services.policy_retrieval_service import (
-    retrieve_relevant_policies
-)
+from app.services.policy_retrieval_service import retrieve_relevant_policies
+from app.services.gemini_service import generate_policy_response
+
+
 
 
 def process_customer_message(
@@ -648,6 +649,7 @@ def process_customer_message(
             and "HUMAN_ESCALATION" not in routes
         ):
 
+
             # Retrieve relevant support policies using RAG.
             if "KNOWLEDGE_RETRIEVAL" in routes:
 
@@ -656,18 +658,44 @@ def process_customer_message(
                     top_k=2
                 )
 
-                if relevant_policies:
-                    best_policy = relevant_policies[0]
 
-                    assistant_response = (
-                        f"According to our {best_policy['category']}: "
-                        f"{best_policy['content']}"
-                    )
+                if relevant_policies:
+                    try:
+                        # Generate an answer using Gemini
+                        # and the retrieved support policies.
+                        generated_answer = generate_policy_response(
+                            message,
+                            relevant_policies
+                        )
+
+                        # Preserve the policy title expected by the API.
+                        best_policy = relevant_policies[0]
+
+                        assistant_response = (
+                            f"{best_policy['category']}\n\n"
+                            f"{generated_answer}"
+                        )
+
+                    except Exception as error:
+                        print(
+                            "Gemini generation failed. "
+                            "Using policy-based fallback:",
+                            str(error)
+                        )
+
+                        best_policy = relevant_policies[0]
+
+                        assistant_response = (
+                            f"According to our {best_policy['category']}: "
+                            f"{best_policy['content']}"
+                        )
+
                 else:
                     assistant_response = (
                         "I couldn't find a relevant support policy. "
                         "Please contact our support team for assistance."
                     )
+
 
             else:
                 assistant_response = generate_response(

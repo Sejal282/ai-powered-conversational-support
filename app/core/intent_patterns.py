@@ -77,6 +77,14 @@ INTENT_PATTERNS = {
         "what is your refund policy",
         "when are refunds processed",
         "how long after approval will i receive my refund",
+        "explain the refund timeline",
+        "refund timeline after quality inspection",
+        "how long after quality inspection",
+        "when will i get my refund",
+        "when will i receive my refund",
+        "how long until i get my refund",
+        "refund processing time",
+        "how many business days for a refund",
     ],
 
     "CANCELLATION_POLICY": [

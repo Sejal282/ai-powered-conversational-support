@@ -95,3 +95,33 @@ def test_actual_cancellation_uses_cancellation_workflow():
     assert "CANCEL_ORDER" in data["intents"]
     assert "CANCELLATION_CHECK" in data["routes"]
     assert "KNOWLEDGE_RETRIEVAL" not in data["routes"]
+
+def test_policy_api_uses_fallback_when_gemini_fails(monkeypatch):
+    from app.services import message_service
+
+    def simulate_gemini_failure(question, policies):
+        raise RuntimeError("Gemini quota exceeded")
+
+    monkeypatch.setattr(
+        message_service,
+        "generate_policy_response",
+        simulate_gemini_failure
+    )
+
+    response = client.post(
+        "/messages",
+        json={
+            "message": "How long does a refund take?",
+            "conversation_id": "gemini_fallback_test",
+        },
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert "REFUND_POLICY" in data["intents"]
+    assert "KNOWLEDGE_RETRIEVAL" in data["routes"]
+    assert "Refund Policy" in data["assistant_response"]
+    assert "5 to 7 business days" in data["assistant_response"]
+    assert data["status"] == "processed"
